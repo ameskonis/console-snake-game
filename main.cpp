@@ -5,6 +5,7 @@
 #include <thread>
 #include <vector>
 #include <algorithm>
+#include <windows.h>
 
 using namespace std;
 
@@ -19,14 +20,21 @@ private:
     char direction=' ';
 
 public:
+    void clearScreen() {
+        HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+        COORD coord = {0, 0};
+        SetConsoleCursorPosition(hOut, coord);
+    }
     void renderBoard(){//renders one frame of game board
-        system("cls");
+        clearScreen();
+        string frame;
+        frame.reserve(SIZE*SIZE*2+SIZE);
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 if (apple.first == x && apple.second == y) {
-                    cout << '#' << ' '; // apple
+                    frame+=  "# "; // apple
                 } else if (snake.front().first == x && snake.front().second == y) {
-                    cout << '@' << ' '; // head
+                    frame+=  "@ "; // head
                 } else {
                     bool mark = false;
                     for (size_t i = 1; i < snake.size(); i++) { // start at 1 to skip head
@@ -35,11 +43,12 @@ public:
                             break;
                         }
                     }
-                    cout << (mark ? 'o' : '-') << ' '; // body
+                    frame+= mark ? "o " : "- "; // body
                 }
             }
-            cout << "\n";
+            frame+= "\n";
         }
+        cout<<frame;
         this_thread::sleep_for(chrono::milliseconds(DELAY));
     };
 
@@ -105,6 +114,7 @@ public:
     };
 
     void runGame(){ // main gameloop
+        system("cls");
         direction=' ';
         notLost=true;
         createSnake();
@@ -119,10 +129,11 @@ public:
         renderEndScreen();
     };
     void renderEndScreen(){ //renders the end screen
+        system("cls");
         int selected=0;
         char input=' ';
         while (true) {
-            system("cls");
+            clearScreen();
             if (snake.size()>=SIZE*SIZE) {
                 cout<<"You win!!!\n";
                 cout<<"\n Score:"<< snake.size()-3<<"\n";
@@ -158,13 +169,14 @@ public:
     };
 
     void renderMenu(){ // renders the menu/difficulty select screen
+        system("cls");
         char input = ' ';
         int selected=0;
         while (true) {
-            system("cls");
+            clearScreen();
             vector<string> options = { "Easy", "Medium", "Hard" };
             cout<<  "    --..,_                     _,.--.\n"
-                    "       `'.'.                .'`__ o  `;__.   \n"
+                    "       `'.'.                .'`__ o  `;--<   \n"
                     "          '.'.            .'.'`  '---'`  `\n"
                     "            '.`'--....--'`.' \n"
                     "              `'--....--'` \n";
