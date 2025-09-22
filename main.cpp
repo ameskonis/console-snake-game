@@ -32,9 +32,9 @@ public:
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 if (apple.first == x && apple.second == y) {
-                    frame+=  "# "; // apple
+                    frame+=  "\x1b[31m#\x1b[0m "; // apple
                 } else if (snake.front().first == x && snake.front().second == y) {
-                    frame+=  "@ "; // head
+                    frame+=  "\x1b[32m@\x1b[0m "; // head
                 } else {
                     bool mark = false;
                     for (size_t i = 1; i < snake.size(); i++) { // start at 1 to skip head
@@ -43,7 +43,7 @@ public:
                             break;
                         }
                     }
-                    frame+= mark ? "o " : "- "; // body
+                    frame+= mark ? "\x1b[32mo\x1b[0m " : "- "; // body
                 }
             }
             frame+= "\n";
@@ -135,12 +135,16 @@ public:
         while (true) {
             clearScreen();
             if (snake.size()>=SIZE*SIZE) {
-                cout<<"You win!!!\n";
+                cout<<"\n  ======================"
+                      "\n        You win!!!"
+                      "\n  ======================\n";
                 cout<<"\n Score:"<< snake.size()-3<<"\n";
             }
             else {
-                cout<<"you lose!!!";
-                cout<<"\n Score:"<< snake.size()-3<<"\n";
+                cout<<"\n  ======================"
+                      "\n       you lose!!!"
+                      "\n  ======================\n";
+                cout<<"\n        Score:"<< snake.size()-3<<"\n";
             }
             vector<string> options = { "Restart", "Menu", "Exit" };
             cout << "Select option (a/d to move, Enter to confirm):\n\n";
@@ -175,11 +179,12 @@ public:
         while (true) {
             clearScreen();
             vector<string> options = { "Easy", "Medium", "Hard" };
-            cout<<  "    --..,_                     _,.--.\n"
+            cout<<  " \x1b[32m"
+                    "   --..,_                     _,.--.\n"
                     "       `'.'.                .'`__ o  `;--<   \n"
                     "          '.'.            .'.'`  '---'`  `\n"
                     "            '.`'--....--'`.' \n"
-                    "              `'--....--'` \n";
+                    "              `'--....--'` \x1b[0m \n";
             cout << "         =====================\n";
             cout << "               SNAKE GAME      \n";
             cout << "         =====================\n\n";
@@ -215,6 +220,10 @@ public:
     };
 };
 int main(){
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode = 0;
+    GetConsoleMode(hOut, &dwMode);
+    SetConsoleMode(hOut, dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
     game spele;
     spele.renderMenu();
 }
